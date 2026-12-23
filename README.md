@@ -94,10 +94,6 @@ These are my dotfiles. My window manager dots change all the time. I do upload e
 
 - thunderbird
 
-**Telegram**
-
-- fagram
-
 | Event               | Keybinding             |
 | ------------------- | ---------------------- |
 | terminal            | super + Return         |

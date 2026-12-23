@@ -116,9 +116,9 @@ keymap = [
     #  Only files with Git changes (modified, untracked, staged)
     # { on = ["o","m"],  run = "plugin vcs-files",             desc = "Show Git file changes" },
     # All files tracked by the repo
-    { on = ["o", "a"], run = "plugin git-files",             desc = "Show all Git files" },
+    # { on = ["o", "a"], run = "plugin git-files",             desc = "Show all Git files" },
     # ya pkg add ciarandg/cd-git-root
-    { on = ["o", "r"], run = "plugin cd-git-root",           desc = "Go to git repo root" },
+    # { on = ["o", "r"], run = "plugin cd-git-root",           desc = "Go to git repo root" },
     # { on = ["o", "r"], run = 'shell -- ya emit cd "$(git rev-parse --show-toplevel)"',           desc = "Go to git repo root" },
     { on = "f",        run = "plugin jump-to-char",          desc = "Jump to char" },
     # ya pkg add dedukun/relative-motions
@@ -152,7 +152,7 @@ keymap = [
     # { on = ["o", "v"], run = "shell --block -- ~/scripts/tomp4.sh %h",                 desc = "Convert hovered to mp4" },
     # selected files
     # { on = ["o", "V"], run = "shell -- ~/scripts/tomp4.sh %s",                 desc = "Convert selected files to mp4" },
-    { on = ["o", "g"], run = "shell --block -- lazygit", desc = "Open lazygit" },
+    # { on = ["o", "g"], run = "shell --block -- lazygit", desc = "Open lazygit" },
     { on = ["."],  run = "hidden toggle",                    desc = "Toggle hidden files" },
     { on = ["~"],  run = "help",                             desc = "Open help" },
     { on = "<Esc>", run = ["escape --all", "unyank"], desc = "Cancel / unyank" },
