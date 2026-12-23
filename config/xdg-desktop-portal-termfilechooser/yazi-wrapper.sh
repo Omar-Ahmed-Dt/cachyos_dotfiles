@@ -14,7 +14,7 @@ if [ "$debug" = 1 ]; then
 fi
 
 cmd="yazi"
-termcmd="${TERMCMD:-foot --title 'termfilechooser'}"
+termcmd="${TERMCMD:-alacritty --title 'termfilechooser' -e}"
 
 if [ -z "$path" ] || [ ! -e "$path" ]; then
     path="$HOME"
