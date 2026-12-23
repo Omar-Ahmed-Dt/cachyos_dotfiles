@@ -1,8 +1,12 @@
 #!/bin/bash
-# browser="net.waterfox.waterfox"
 browser="waterfox"
-engine=$(printf "DuckDuckGo\nStartpage\nGoogle\nYouTube\nAUR" \
-| fuzzel -d -p "Engine: ")
+engines="DuckDuckGo
+Startpage
+Google
+YouTube
+AUR"
+[ "$1" = "--list" ] && { echo "$engines"; exit; }
+engine=${1:-$(echo "$engines" | fuzzel -d -p "Engine: ")}
 [ -z "$engine" ] && exit
 query=$(echo "" | fuzzel -d -p "Search: ")
 [ -z "$query" ] && exit

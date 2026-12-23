@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-DIR="$HOME/youtube-dl"
+DIR="$HOME/Videos/youtube-dl"
 mkdir -p "$DIR"
 
 URL="$(wl-paste)"
@@ -15,7 +15,7 @@ else
     OUTPUT="$DIR/$NAME.%(ext)s"
 fi
 
-foot yt-dlp \
+alacritty -e yt-dlp \
 -f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]" \
 --merge-output-format mp4 \
 "$URL" -o "$OUTPUT" && notify-send -i ~/logo/download.png "Video download completed"

@@ -1,0 +1,115 @@
+# ============================================================
+# GENERAL
+# ============================================================
+
+[general]
+import = ["~/.config/alacritty/themes/everforest_custom.toml"]
+live_config_reload = true
+
+
+# ============================================================
+# WINDOW
+# ============================================================
+
+[window]
+padding = { x = 16, y = 14 }
+dynamic_padding = true
+opacity = 0.9
+
+
+# ============================================================
+# FONT
+# ============================================================
+
+[font]
+size = 10.0
+normal      = { family = "JetBrainsMono Nerd Font", style = "Regular" }
+bold        = { family = "JetBrainsMono Nerd Font", style = "Bold" }
+italic      = { family = "JetBrainsMono Nerd Font", style = "Italic" }
+bold_italic = { family = "JetBrainsMono Nerd Font", style = "Bold Italic" }
+offset = { x = 0, y = 0 }
+
+[colors]
+draw_bold_text_with_bright_colors = false
+
+# ============================================================
+# SCROLLBACK
+# ============================================================
+
+[scrolling]
+history = 10000
+multiplier = 5
+
+
+# ============================================================
+# CURSOR
+# ============================================================
+
+[cursor]
+style = { shape = "Beam", blinking = "Off" }
+vi_mode_style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+thickness = 0.2
+
+# ============================================================
+# MOUSE / SELECTION
+# ============================================================
+
+[mouse]
+hide_when_typing = false
+
+[selection]
+save_to_clipboard = false
+
+# ============================================================
+# URL HINTS
+# ============================================================
+
+[[hints.enabled]]
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`\\\\]+"
+hyperlinks = true
+command = "xdg-open"
+post_processing = true
+mouse = { enabled = true }
+binding = { key = "O", mods = "Control|Shift" }
+
+
+# ============================================================
+# KEY BINDINGS
+# ============================================================
+
+[keyboard]
+bindings = [
+  # Scrollback
+  { key = "U",        mods = "Control|Shift" ,                                  action = "ScrollHalfPageUp" },
+  { key = "D",        mods = "Control|Shift" ,                                  action = "ScrollHalfPageDown" },
+  { key = "A",     mods = "Control|Shift", action = "ScrollToTop" },
+  { key = "E",     mods = "Control|Shift", action = "ScrollToBottom" },
+
+  # Clipboard
+  { key = "C",     mods = "Control|Shift", action = "Copy" },
+  { key = "V",     mods = "Control|Shift", action = "Paste" },
+  { key = "S",     mods = "Control|Shift", action = "PasteSelection" },
+
+  # Search
+  # { key = "I",        mods = "Control|Shift",                                   action = "SearchForward" },
+  { key = "n",        mods = "Control",               mode = "Search",          action = "SearchFocusNext" },
+  { key = "N",        mods = "Control|Shift",         mode = "Search",          action = "SearchFocusPrevious" },
+  { key = "Escape",                                   mode = "Search|Vi",       action = "SearchConfirm" },
+
+  # Vi Mode toggle
+  { key = "I",        mods = "Control|Shift",                                   action = "ToggleViMode" },
+  { key = "G",                                        mode = "Vi|~Search",      action = "ScrollToBottom" },
+  { key = "g",                                        mode = "Vi|~Search",      action = "ScrollToTop" },
+
+  # New window in the current directory
+  { key = "Enter",    mods = "Control|Shift",                                   action = "SpawnNewInstance" },
+
+  # Clear Screen
+  { key = "L",        mods = "Control|Shift",         mode = "~Vi|~Search",     chars = "\u000c" },
+
+  # Font size
+  { key = "+",      mods = "Control|Shift", action = "IncreaseFontSize" },
+  { key = "_",      mods = "Control|Shift", action = "DecreaseFontSize" },
+  { key = ")",      mods = "Control|Shift", action = "ResetFontSize" },
+]

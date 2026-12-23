@@ -58,6 +58,9 @@ return {
         ft = { "markdown" },
         config = function()
             vim.g.mkdp_auto_start = 0
+            vim.g.mkdp_theme = "dark"
+            vim.g.mkdp_page_title = "「${name}」"
+            vim.g.mkdp_combine_preview = 1
         end,
     },
     -- markdown preview in a file
@@ -71,12 +74,19 @@ return {
     },
     {
         "nvim-treesitter/nvim-treesitter",
-        opts = {
-            ensure_installed = {
-                "lua", "json", "http", "bash", "terraform", "hcl", "go", "gomod",
-                "markdown", "markdown_inline", "yaml", "html", "latex",
-            },
-        },
+        -- main branch ignores ensure_installed; install() is async and skips
+        -- parsers that are already present. Needs `tree-sitter-cli` (pacman).
+        config = function(_, opts)
+            require("nvim-treesitter").setup(opts)
+            if vim.fn.executable "tree-sitter" == 1 then
+                require("nvim-treesitter").install {
+                    "lua", "luadoc", "vim", "vimdoc", "printf",
+                    "json", "http", "bash", "terraform", "hcl", "go", "gomod",
+                    "markdown", "markdown_inline", "yaml", "html",
+                    "python", "typescript", "javascript", "dockerfile", "toml", "diff",
+                }
+            end
+        end,
     },
     -- formatting (format on save for go/lua/markdown)
     {
@@ -88,6 +98,14 @@ return {
     {
         "folke/which-key.nvim",
         event = "VeryLazy",
+        opts = {
+            -- label the <leader>f prefix in the popup (otherwise it shows "+N keymaps")
+            spec = {
+                { "<leader>f", group = "Telescope" },
+            },
+            -- drop the "+" which-key puts in front of group names
+            icons = { group = "" },
+        },
     },
     -- REST client (with hererocks to fix Lua 5.4 vs 5.1 mismatch)
     {

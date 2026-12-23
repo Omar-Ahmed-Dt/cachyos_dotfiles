@@ -1,189 +1,243 @@
 -- ~/.config/nvim/lua/configs/render_markdown.lua
+-- Colors are pulled from the active base46 theme, so switching themes in
+-- chadrc (or via :Telescope themes) re-skins markdown automatically.
 local M = {}
 
--- Gruvbox color palette
--- local colors = {
---   bg0     = "#282828",
---   bg1     = "#3c3836",
---   bg2     = "#504945",
---   bg3     = "#665c54",
---   bg4     = "#7c6f64",
---   fg0     = "#fbf1c7",
---   fg1     = "#ebdbb2",
---   fg2     = "#d5c4a1",
---   fg3     = "#bdae93",
---   fg4     = "#a89984",
---   red     = "#fb4934",
---   green   = "#b8bb26",
---   yellow  = "#fabd2f",
---   blue    = "#83a598",
---   purple  = "#d3869b",
---   aqua    = "#8ec07c",
---   orange  = "#fe8019",
---   -- Dimmed background variants for heading backgrounds
---   red_bg    = "#3c1f1e",
---   green_bg  = "#2e3518",
---   yellow_bg = "#3c3219",
---   blue_bg   = "#2b3339",
---   purple_bg = "#3b2e35",
---   aqua_bg   = "#2b3530",
---   orange_bg = "#3c2e1e",
--- }
+local function palette()
+  local ok, base46 = pcall(require, "base46")
+  local c = ok and base46.get_theme_tb "base_30" or {}
+  local mix = require("base46.colors").mix
 
-local colors = {
-  bg0 = "#282828",
-  bg1 = "#3c3836",
-  bg2 = "#504945",
-  bg3 = "#665c54",
-  bg4 = "#7c6f64",
+  -- fallback = everforest soft
+  local p = {
+    bg = c.black or "#333C43",
+    bg_dim = c.darker_black or "#293136",
+    bg1 = c.one_bg or "#3A464C",
+    bg2 = c.one_bg2 or "#434F55",
+    bg3 = c.one_bg3 or "#4D5960",
+    grey = c.grey_fg2 or c.grey_fg or "#859289",
+    lgrey = c.light_grey or "#9DA9A0",
+    fg = c.white or "#D3C6AA",
+    red = c.red or "#E67E80",
+    orange = c.orange or "#E69875",
+    yellow = c.yellow or "#DBBC7F",
+    green = c.vibrant_green or c.green or "#A7C080",
+    aqua = c.teal or c.cyan or "#83C092",
+    blue = c.blue or "#7FBBB3",
+    purple = c.purple or "#D699B6",
+  }
 
-  fg0 = "#fbf1c7",
-  fg1 = "#ebdbb2",
-  fg2 = "#d5c4a1",
-  fg3 = "#bdae93",
-  fg4 = "#a89984",
+  -- tinted heading bands: accent blended into the background
+  for _, name in ipairs { "red", "orange", "yellow", "green", "blue", "purple", "aqua" } do
+    p[name .. "_bg"] = mix(p[name], p.bg, 82)
+  end
 
-  red    = "#cc241d",
-  green  = "#98971a",
-  yellow = "#d79921",
-  blue   = "#458588",
-  purple = "#b16286",
-  aqua   = "#689d6a",
-  orange = "#d65d0e",
-
-  bright_red    = "#fb4934",
-  bright_green  = "#b8bb26",
-  bright_yellow = "#fabd2f",
-  bright_blue   = "#83a598",
-  bright_purple = "#d3869b",
-  bright_aqua   = "#8ec07c",
-  bright_orange = "#fe8019",
-
-  -- Dimmed background variants for heading backgrounds
-  red_bg    = "#3c1f1e",
-  green_bg  = "#2e3518",
-  yellow_bg = "#3c3219",
-  blue_bg   = "#2b3339",
-  purple_bg = "#3b2e35",
-  aqua_bg   = "#2b3530",
-  orange_bg = "#3c2e1e",
-}
+  return p
+end
 
 local function set_highlights()
+  local c = palette()
   local hl = vim.api.nvim_set_hl
 
-  -- Heading foregrounds (icon colors)
-  hl(0, "RenderMarkdownH1", { fg = colors.red, bold = true })
-  hl(0, "RenderMarkdownH2", { fg = colors.orange, bold = true })
-  hl(0, "RenderMarkdownH3", { fg = colors.yellow, bold = true })
-  hl(0, "RenderMarkdownH4", { fg = colors.green, bold = true })
-  hl(0, "RenderMarkdownH5", { fg = colors.blue, bold = true })
-  hl(0, "RenderMarkdownH6", { fg = colors.purple, bold = true })
+  -- Headings: H1 red -> H6 purple, each with a tinted full-width band
+  local heads = { "red", "orange", "yellow", "green", "blue", "purple" }
+  for i, name in ipairs(heads) do
+    hl(0, "RenderMarkdownH" .. i, { fg = c[name], bold = true })
+    hl(0, "RenderMarkdownH" .. i .. "Bg", { fg = c[name], bg = c[name .. "_bg"], bold = true })
+  end
+  -- raw heading text (visible in insert mode / under cursor)
+  for i, name in ipairs(heads) do
+    hl(0, "@markup.heading." .. i .. ".markdown", { fg = c[name], bold = true })
+  end
 
-  -- Heading backgrounds (full-line bg behind headings)
-  hl(0, "RenderMarkdownH1Bg", { fg = colors.red, bg = colors.red_bg, bold = true })
-  hl(0, "RenderMarkdownH2Bg", { fg = colors.orange, bg = colors.orange_bg, bold = true })
-  hl(0, "RenderMarkdownH3Bg", { fg = colors.yellow, bg = colors.yellow_bg, bold = true })
-  hl(0, "RenderMarkdownH4Bg", { fg = colors.green, bg = colors.green_bg, bold = true })
-  hl(0, "RenderMarkdownH5Bg", { fg = colors.blue, bg = colors.blue_bg, bold = true })
-  hl(0, "RenderMarkdownH6Bg", { fg = colors.purple, bg = colors.purple_bg, bold = true })
+  -- Code
+  hl(0, "RenderMarkdownCode", { bg = c.bg2 })
+  -- top bar holding the language label (e.g. " bash"), a shade lighter than the body
+  -- fg here colors the label text, so it must contrast with bg
+  hl(0, "RenderMarkdownCodeBorder", { fg = c.yellow, bg = c.bg3, bold = true })
+  hl(0, "RenderMarkdownCodeInline", { fg = c.orange, bg = c.bg2 })
+  hl(0, "RenderMarkdownCodeInfo", { fg = c.yellow, bg = c.bg3, bold = true })
+  hl(0, "RenderMarkdownCodeFallback", { fg = c.grey })
 
-  -- Code blocks
-  hl(0, "RenderMarkdownCode", { bg = colors.bg1 })
-  hl(0, "RenderMarkdownCodeBorder", { fg = colors.bg4, bg = colors.bg1 })
-  hl(0, "RenderMarkdownCodeInline", { bg = colors.bg1 })
-  hl(0, "RenderMarkdownCodeInfo", { fg = colors.fg4 })
-  hl(0, "RenderMarkdownCodeFallback", { fg = colors.fg4 })
+  -- Lists / checkboxes
+  hl(0, "RenderMarkdownBullet", { fg = c.aqua })
+  hl(0, "RenderMarkdownUnchecked", { fg = c.grey })
+  hl(0, "RenderMarkdownChecked", { fg = c.green })
+  hl(0, "RenderMarkdownTodo", { fg = c.yellow })
+  hl(0, "RenderMarkdownCancelled", { fg = c.red })
+  hl(0, "RenderMarkdownImportant", { fg = c.orange })
 
-  -- Bullets
-  hl(0, "RenderMarkdownBullet", { fg = colors.orange })
-
-  -- Checkboxes
-  hl(0, "RenderMarkdownUnchecked", { fg = colors.fg4 })
-  hl(0, "RenderMarkdownChecked", { fg = colors.green })
-  hl(0, "RenderMarkdownTodo", { fg = colors.yellow })
-
-  -- Quotes (per-level cycling)
-  hl(0, "RenderMarkdownQuote1", { fg = colors.blue })
-  hl(0, "RenderMarkdownQuote2", { fg = colors.purple })
-  hl(0, "RenderMarkdownQuote3", { fg = colors.aqua })
-  hl(0, "RenderMarkdownQuote4", { fg = colors.green })
-  hl(0, "RenderMarkdownQuote5", { fg = colors.yellow })
-  hl(0, "RenderMarkdownQuote6", { fg = colors.orange })
-
-  -- Dash / thematic break
-  hl(0, "RenderMarkdownDash", { fg = colors.bg4 })
+  -- Quotes (cycle per nesting level)
+  local quotes = { "aqua", "blue", "purple", "green", "yellow", "orange" }
+  for i, name in ipairs(quotes) do
+    hl(0, "RenderMarkdownQuote" .. i, { fg = c[name] })
+  end
+  hl(0, "RenderMarkdownQuote", { fg = c.aqua })
 
   -- Links
-  hl(0, "RenderMarkdownLink", { fg = colors.aqua, underline = true })
-  hl(0, "RenderMarkdownLinkTitle", { fg = colors.aqua })
-  hl(0, "RenderMarkdownWikiLink", { fg = colors.blue, underline = true })
+  hl(0, "RenderMarkdownLink", { fg = c.blue, underline = true })
+  hl(0, "RenderMarkdownLinkTitle", { fg = c.blue })
+  hl(0, "RenderMarkdownWikiLink", { fg = c.purple, underline = true })
 
   -- Tables
-  hl(0, "RenderMarkdownTableHead", { fg = colors.blue, bold = true })
-  hl(0, "RenderMarkdownTableRow", { fg = colors.fg4 })
+  hl(0, "RenderMarkdownTableHead", { fg = c.yellow, bold = true })
+  hl(0, "RenderMarkdownTableRow", { fg = c.bg3 })
+  hl(0, "RenderMarkdownTableFill", { fg = c.bg3 })
 
-  -- Callout semantic highlights
-  hl(0, "RenderMarkdownInfo", { fg = colors.blue })
-  hl(0, "RenderMarkdownSuccess", { fg = colors.green })
-  hl(0, "RenderMarkdownHint", { fg = colors.purple })
-  hl(0, "RenderMarkdownWarn", { fg = colors.yellow })
-  hl(0, "RenderMarkdownError", { fg = colors.red })
-  hl(0, "RenderMarkdownQuote", { fg = colors.fg3, italic = true })
+  -- Callouts
+  hl(0, "RenderMarkdownInfo", { fg = c.blue })
+  hl(0, "RenderMarkdownSuccess", { fg = c.green })
+  hl(0, "RenderMarkdownHint", { fg = c.aqua })
+  hl(0, "RenderMarkdownWarn", { fg = c.yellow })
+  hl(0, "RenderMarkdownError", { fg = c.red })
 
   -- Misc
-  hl(0, "RenderMarkdownSign", { fg = colors.bg4 })
-  hl(0, "RenderMarkdownMath", { fg = colors.blue })
-  hl(0, "RenderMarkdownInlineHighlight", { bg = colors.yellow_bg, fg = colors.yellow })
-  hl(0, "RenderMarkdownIndent", { fg = colors.bg3 })
-  hl(0, "RenderMarkdownHtmlComment", { fg = colors.bg4, italic = true })
+  hl(0, "RenderMarkdownDash", { fg = c.bg3 })
+  hl(0, "RenderMarkdownSign", { fg = c.bg3 })
+  hl(0, "RenderMarkdownMath", { fg = c.purple })
+  hl(0, "RenderMarkdownInlineHighlight", { fg = c.bg, bg = c.yellow })
+  hl(0, "RenderMarkdownIndent", { fg = c.bg2 })
+  hl(0, "RenderMarkdownHtmlComment", { fg = c.grey, italic = true })
+
+  -- Emphasis
+  hl(0, "@markup.strong", { fg = c.orange, bold = true })
+  hl(0, "@markup.italic", { fg = c.purple, italic = true })
+  hl(0, "@markup.strikethrough", { fg = c.grey, strikethrough = true })
+
+  -- Comments inside code blocks (theme grey vanishes on the block bg)
+  hl(0, "RenderMarkdownCodeComment", { fg = c.lgrey, italic = true })
 end
 
 M.setup = function()
-  -- Apply gruvbox highlights before plugin setup
   set_highlights()
 
-  require("render-markdown").setup({
+  require("render-markdown").setup {
     enabled = true,
-    render_modes = { "n", "v" },
-    -- Headings
+    render_modes = { "n", "c", "t" },
+    -- show raw markdown only on the cursor line, rendered everywhere else
+    anti_conceal = {
+      enabled = true,
+      above = 0,
+      below = 0,
+    },
+
     heading = {
-      enabled = true,
-      icons = { "󰉫 ", "󰉬 ", "󰉭 ", "󰉮 ", "󰉯 ", "󰉰 " },
+      sign = false,
+      icons = { "󰼏 ", "󰎨 ", "󰼑 ", "󰎲 ", "󰼓 ", "󰎴 " },
+      position = "inline",
+      width = "full",
+      left_pad = 1,
+      right_pad = 2,
+      border = true,
+      border_virtual = true,
+      above = "▄",
+      below = "▀",
     },
-    -- Bullets
-    bullet = {
-      enabled = true,
-      icons = { "●", "○", "◆", "◇" },
-    },
-    -- Checkboxes
-    checkbox = {
-      enabled = true,
-      unchecked = { icon = "󰄱 " },
-      checked = { icon = "󰄵 " },
-    },
-    -- Blockquotes
-    quote = {
-      enabled = true,
-      icon = "▍",
-    },
-    -- Code blocks
+
+    paragraph = { left_margin = 0 },
+
     code = {
-      enabled = true,
+      sign = false,
       style = "full",
-      highlight = "RenderMarkdownCode",
+      width = "block",
+      min_width = 60,
+      left_pad = 2,
+      right_pad = 4,
+      position = "left",
+      language_icon = true,
+      language_name = true,
+      border = "thick",
+      inline_pad = 1,
     },
-    -- Links
+
+    dash = {
+      icon = "─",
+      width = "full",
+    },
+
+    bullet = {
+      icons = { "●", "○", "◆", "◇" },
+      right_pad = 1,
+    },
+
+    checkbox = {
+      right_pad = 1,
+      unchecked = { icon = "󰄱 ", highlight = "RenderMarkdownUnchecked" },
+      checked = { icon = "󰄵 ", highlight = "RenderMarkdownChecked", scope_highlight = "@markup.strikethrough" },
+      custom = {
+        todo = { raw = "[-]", rendered = "󰥔 ", highlight = "RenderMarkdownTodo" },
+        cancelled = { raw = "[~]", rendered = "󰜺 ", highlight = "RenderMarkdownCancelled", scope_highlight = "@markup.strikethrough" },
+        important = { raw = "[!]", rendered = "󰀦 ", highlight = "RenderMarkdownImportant" },
+      },
+    },
+
+    quote = {
+      icon = "▋",
+      repeat_linebreak = true,
+    },
+
+    pipe_table = {
+      preset = "round",
+      cell = "padded",
+      alignment_indicator = "┅",
+    },
+
     link = {
-      enabled = true,
-      icon = "󰌷 ",
+      image = "󰥶 ",
+      email = "󰀓 ",
+      hyperlink = "󰌹 ",
+      custom = {
+        github = { pattern = "github%.com", icon = " " },
+        gitlab = { pattern = "gitlab%.com", icon = " " },
+        youtube = { pattern = "youtube%.com", icon = " " },
+        stackoverflow = { pattern = "stackoverflow%.com", icon = " " },
+        wiki = { pattern = "wikipedia%.org", icon = "󰖬 " },
+      },
     },
+
+    sign = { enabled = false },
+
+    -- needs utftex/latex2text; enable if you install one
+    latex = { enabled = false },
+
+    indent = {
+      enabled = false,
+    },
+
+    html = {
+      comment = { conceal = false },
+    },
+
+    win_options = {
+      conceallevel = { default = vim.o.conceallevel, rendered = 3 },
+      concealcursor = { default = vim.o.concealcursor, rendered = "" },
+    },
+  }
+
+  local group = vim.api.nvim_create_augroup("RenderMarkdownRice", { clear = true })
+
+  -- Re-skin whenever the theme changes (base46 reload / :colorscheme)
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = group,
+    callback = vim.schedule_wrap(set_highlights),
   })
 
-  -- Re-apply after ColorScheme changes to persist the theme
-  vim.api.nvim_create_autocmd("ColorScheme", {
-    callback = set_highlights,
+  -- Brighter comments only in markdown windows; real source files keep theme comments
+  local function brighten_comments()
+    vim.opt_local.winhighlight:append {
+      ["@comment"] = "RenderMarkdownCodeComment",
+      Comment = "RenderMarkdownCodeComment",
+    }
+  end
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = "markdown",
+    callback = brighten_comments,
   })
+  -- plugin is lazy-loaded on ft=markdown, so the first buffer already fired FileType
+  if vim.bo.filetype == "markdown" then
+    brighten_comments()
+  end
 end
 
 return M

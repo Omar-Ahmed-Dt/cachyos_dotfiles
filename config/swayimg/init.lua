@@ -38,7 +38,7 @@ swayimg.viewer.default_position = "center"
 swayimg.viewer.drag_button = "MouseLeft"
 swayimg.viewer.set_window_background(0xff2d353b)
 swayimg.viewer.set_image_chessboard(20, 0xff343f44, 0xff475258)
-swayimg.viewer.autocenter = true
+swayimg.viewer.autopos = "center"
 swayimg.viewer.loop = false
 swayimg.viewer.preload = 3
 swayimg.viewer.history = 10
@@ -251,12 +251,16 @@ swayimg.viewer.on_key("q", function() swayimg.mode = "gallery" end)
 swayimg.viewer.on_key("Escape", function() hide_help() end)
 
 -- Mouse — Viewer
-swayimg.viewer.on_mouse("ScrollUp",        function() swayimg.viewer.open("prev") end)
-swayimg.viewer.on_mouse("ScrollDown",      function() swayimg.viewer.open("next") end)
-swayimg.viewer.on_mouse("ScrollLeft",      function() viewer_step( 0.05, 0)          end)
-swayimg.viewer.on_mouse("ScrollRight",     function() viewer_step(-0.05, 0)          end)
-swayimg.viewer.on_mouse("Ctrl-ScrollUp",   function() viewer_zoom( 0.1, true)        end)
-swayimg.viewer.on_mouse("Ctrl-ScrollDown", function() viewer_zoom(-0.1, true)        end)
+-- Scroll: negative = up/left, positive = down/right
+swayimg.viewer.on_scroll(function(kmods, horizontal, vertical)
+  local h, v = horizontal or 0, vertical or 0
+  if kmods == "Ctrl" then
+    if v < 0 then viewer_zoom( 0.1, true) elseif v > 0 then viewer_zoom(-0.1, true) end
+  else
+    if v < 0 then swayimg.viewer.open("prev") elseif v > 0 then swayimg.viewer.open("next") end
+    if h < 0 then viewer_step( 0.05, 0) elseif h > 0 then viewer_step(-0.05, 0) end
+  end
+end)
 swayimg.viewer.on_mouse("MouseRight",      function() swayimg.mode = "gallery"    end)
 
 --------------------------------------------------------------------------------
@@ -296,7 +300,7 @@ swayimg.gallery.on_key("Shift-i", function()
   toggle_help(
     "h/l/j/k: navigate  g/G: first/last  Ctrl-u/d: page\n" ..
     "Return: viewer  Shift-s: slideshow  a: antialiasing\n" ..
-    "r: reload in viewer  s: skip  Del: trash  =/−: thumb size\n" ..
+    "r: reload in viewer  s: skip  m/Space: mark  Del: trash marked (or selected)  =/−: thumb size\n" ..
     "Shift-y: copy path  y: copy img  w: wallpaper  q: quit"
   )
 end)
@@ -326,12 +330,30 @@ swayimg.gallery.on_key("equal",   function() thumb_resize( 20) end)
 swayimg.gallery.on_key("plus",    function() thumb_resize( 20) end)
 swayimg.gallery.on_key("minus",   function() thumb_resize(-20) end)
 
--- Delete (trash-put + remove from list)
-swayimg.gallery.on_key("Delete", function()
-  local image = swayimg.gallery.get_image()
-  os.execute("trash-put '" .. image.path .. "'")
-  swayimg.imagelist.remove(image.path)
-end)
+-- Delete: trash all marked images, or the selected one if none are marked
+local function trash(path)
+  os.execute("trash-put -- '" .. path:gsub("'", "'\\''") .. "'")
+end
+
+local function gallery_delete()
+  local marked = {}
+  for _, e in ipairs(swayimg.imagelist.get()) do
+    if e.mark then table.insert(marked, e.path) end
+  end
+  if #marked == 0 then
+    marked = { swayimg.gallery.get_image().path }
+  end
+  for _, path in ipairs(marked) do trash(path) end
+  swayimg.imagelist.remove(marked)
+  flash_status(#marked .. " image(s) trashed")
+end
+
+swayimg.gallery.on_key("Delete",       gallery_delete)
+swayimg.gallery.on_key("Shift-Delete", gallery_delete)
+
+-- Mark / unmark selected thumbnail
+swayimg.gallery.on_key("m",     function() swayimg.gallery.mark_image() end)
+swayimg.gallery.on_key("space", function() swayimg.gallery.mark_image() end)
 
 -- Copy path to clipboard
 swayimg.gallery.on_key("Shift-y", function()
@@ -359,8 +381,12 @@ swayimg.gallery.on_key("q", function() swayimg.exit() end)
 swayimg.gallery.on_key("Escape", function() hide_help() end)
 
 -- Mouse — Gallery
-swayimg.gallery.on_mouse("ScrollUp",        function() swayimg.gallery.select("up")   end)
-swayimg.gallery.on_mouse("ScrollDown",      function() swayimg.gallery.select("down") end)
-swayimg.gallery.on_mouse("Ctrl-ScrollUp",   function() thumb_resize( 10)                    end)
-swayimg.gallery.on_mouse("Ctrl-ScrollDown", function() thumb_resize(-10)                    end)
+swayimg.gallery.on_scroll(function(kmods, horizontal, vertical)
+  local v = vertical or 0
+  if kmods == "Ctrl" then
+    if v < 0 then thumb_resize(10) elseif v > 0 then thumb_resize(-10) end
+  else
+    if v < 0 then swayimg.gallery.select("up") elseif v > 0 then swayimg.gallery.select("down") end
+  end
+end)
 swayimg.gallery.on_mouse("MouseLeft",       function() swayimg.mode = "viewer"            end)

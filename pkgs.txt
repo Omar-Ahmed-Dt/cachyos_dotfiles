@@ -7,6 +7,7 @@ alsa-plugins
 alsa-utils
 android-file-transfer
 ani-cli-arabic
+ansible
 audacity
 audacity-plugins
 autotiling
@@ -16,6 +17,7 @@ base
 base-devel
 bash-completion
 bc
+bibata-cursor-theme
 bind
 blueberry-wayland
 blueman
@@ -54,8 +56,10 @@ claude-code
 cli-visualizer
 cliphist
 colloid-everforest-gtk-theme-git
+color-scripts-git
 copyq
 cpupower
+crc-bin
 cryptsetup
 cups
 cups-filters
@@ -96,7 +100,6 @@ fagram-bin
 fastfetch
 ffmpegthumbnailer
 firefox
-flatpak
 fonts-tlwg
 foomatic-db
 foomatic-db-engine
@@ -104,7 +107,6 @@ foomatic-db-gutenprint-ppds
 foomatic-db-nonfree
 foomatic-db-nonfree-ppds
 foomatic-db-ppds
-foot
 fsarchiver
 fuzzel
 gammastep
@@ -113,6 +115,7 @@ ghostty
 gimp
 git
 git-delta
+git-tree-bin
 glances
 gnome-clocks
 gnome-keyring
@@ -155,6 +158,7 @@ kalker
 kdenlive
 kind
 kooha
+krabby-bin
 kube-linter
 kubebuilder
 kubectl
@@ -187,6 +191,7 @@ lsd
 lsof
 lsp-plugins
 lsscsi
+lutgen-bin
 lvm2
 ly
 mako
@@ -239,18 +244,20 @@ okular
 onlyoffice-bin
 openai-codex
 opencl-nvidia-580xx
+opencodex-bin
 opendoas
+openshift-client-bin
 openssh
 os-prober
 ouch
 pacman-contrib
-pamac-aur
 papirus-icon-theme
 paru
 pavucontrol
 pcmanfm
 percona-server-clients
 perl
+phinger-cursors
 pipewire-alsa
 pipewire-pulse
 pkgfile
@@ -260,6 +267,8 @@ pokemon-colorscripts-git
 polkit-gnome
 poppler-glib
 power-profiles-daemon
+proton-vpn-cli
+proton-vpn-gtk-app
 pv
 pwvucontrol
 python
@@ -280,6 +289,7 @@ reversal-icon-theme-git
 ripdrag
 ripgrep
 ristretto
+rnote
 rofi
 rofi-emoji
 rofimoji
@@ -288,6 +298,7 @@ s-nail
 samba
 scrcpy
 sg3_utils
+skopeo
 smartmontools
 sof-firmware
 sox
@@ -320,8 +331,10 @@ texinfo
 texlive-meta
 thunar
 thunderbird
+tileroot
 trash-cli
 tree
+tree-sitter-cli
 trivy
 ttf-bitstream-vera
 ttf-dejavu
@@ -345,6 +358,7 @@ usb_modeswitch
 usbutils
 vagrant
 vim
+vinegar-git
 virt-manager
 virtualbox
 virtualbox-host-dkms
@@ -355,20 +369,24 @@ vulkan-intel
 wacomtablet
 waterfox-bin
 waybar
+wayland-pipewire-idle-inhibit
 wayland-protocols
 wf-recorder
 wget
 which
 win2xcur
 wireplumber
+wireshark-qt
 wl-clipboard
 wl-screenrec-git
 wlprop
 wofi
 wpa_supplicant
 wtype
+x11-ssh-askpass
 xclip
 xcursor-retrosmart
+xcursor-simp1e-breeze
 xcursor-themes
 xcursor-vanilla-dmz
 xdg-desktop-portal
@@ -381,6 +399,7 @@ xfsprogs
 xl2tpd
 xorg-xev
 xorg-xrdb
+xorg-xsetroot
 xorg-xwayland
 xsel
 yay

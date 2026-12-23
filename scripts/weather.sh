@@ -33,11 +33,11 @@ esac
 
 text=$(printf "<span color='%s'>%s</span> %s°%s" '#dbbc7f' "$icon" "$Temp" "$symbol")
 
-# 7-day forecast for the tooltip (Open-Meteo, free, no key)
+# Sunday-to-Saturday week for the tooltip (Open-Meteo, free, no key)
 lat=$(printf '%s\n' "$data" | jq -r '.coord.lat')
 lon=$(printf '%s\n' "$data" | jq -r '.coord.lon')
 [ "$unit" = "metric" ] && tunit="celsius" || tunit="fahrenheit"
-fc=$(curl -fsS --max-time 10 "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=$tunit&timezone=auto&forecast_days=7")
+fc=$(curl -fsS --max-time 10 "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=$tunit&timezone=auto&past_days=6&forecast_days=7")
 
 if [ -n "$fc" ]; then
     tooltip=$(printf '%s\n' "$fc" | jq -r --arg s "$symbol" '
@@ -52,9 +52,11 @@ if [ -n "$fc" ]; then
             elif . <= 86 then "  Snow showers"
             else "  Thunderstorm" end;
         .daily as $d
-        | [range(0; $d.time | length) as $i
+        | 6 as $today
+        | ($d.time[$today] + "T00:00:00Z" | fromdateiso8601 | strftime("%w") | tonumber) as $dow
+        | [range($today - $dow; $today - $dow + 7) as $i
             | ($d.time[$i] + "T00:00:00Z" | fromdateiso8601 | strftime("%a %d")) as $day
-            | (if $i == 0 then "<span background=\"#a7c080\" color=\"#2d353b\"><b>\($day)</b></span>" else $day end) as $day
+            | (if $i == $today then "<span background=\"#a7c080\" color=\"#2d353b\"><b>\($day)</b></span>" else $day end) as $day
             | "<tt>\($day)  \($d.temperature_2m_max[$i] | round | tostring | .[:3] | " " * (3 - length) + .)° / \($d.temperature_2m_min[$i] | round | tostring | " " * (3 - length) + .)°\($s)</tt>  \($d.weather_code[$i] | wmo)"]
         | "<span font_size=\"10pt\">" + join("\n") + "</span>"')
 else

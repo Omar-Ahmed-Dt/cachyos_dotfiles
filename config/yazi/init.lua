@@ -11,7 +11,10 @@ require("relative-motions"):setup({
 	enter_mode = "first",
 })
 
-require("full-border"):setup()
+require("full-border"):setup({
+	-- PLAIN = square corners (default ROUNDED is curvy)
+	type = ui.Border.PLAIN,
+})
 
 require("git"):setup({
 	-- Order of Git status signs in the linemode
@@ -30,11 +33,9 @@ Status:children_add(function()
 		return ui.Line({})
 	end
 
-	local user = ya.user_name(hovered.cha.uid)
-		or tostring(hovered.cha.uid)
+	local user = ya.user_name(hovered.cha.uid) or tostring(hovered.cha.uid)
 
-	local group = ya.group_name(hovered.cha.gid)
-		or tostring(hovered.cha.gid)
+	local group = ya.group_name(hovered.cha.gid) or tostring(hovered.cha.gid)
 
 	return ui.Line({
 		ui.Span(user):fg("magenta"),

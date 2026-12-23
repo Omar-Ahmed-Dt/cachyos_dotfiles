@@ -4,7 +4,8 @@ set $left h
 set $down j
 set $up k
 set $right l
-set $term footclient
+# set $term footclient
+set $term alacritty
 set $scripts ~/scripts
 
 # Workspaces:
@@ -32,7 +33,7 @@ input type:touchpad {
 
 ### Key bindings
 bindsym $mod+Return exec $term
-bindsym $mod+c kill
+bindsym $mod+c exec $scripts/smart-kill.sh
 bindsym $mod+d exec fuzzel --placeholder "Application..."
 floating_modifier $mod normal
 bindsym $mod+Shift+r reload
@@ -48,8 +49,8 @@ bindsym $mod+z focus child
 bindgesture swipe:right workspace prev
 bindgesture swipe:left workspace next
 bindgesture swipe:down floating toggle
-bindsym $mod+Shift+minus move scratchpad
-bindsym $mod+minus scratchpad show
+bindsym $mod+minus move scratchpad
+bindsym $mod+Shift+minus scratchpad show
 
 bindsym $mod+1 workspace $WS1
 bindsym $mod+2 workspace $WS2
@@ -75,6 +76,7 @@ bindsym $mod+Shift+0 move container to workspace $WS10
 
 workspace_auto_back_and_forth yes
 bindsym Mod1+Tab workspace back_and_forth
+bindsym $mod+Tab exec $scripts/lastwin.sh
 
 bindsym $mod+s mode "resize"
 mode "resize" {
@@ -86,73 +88,80 @@ mode "resize" {
         bindsym Escape mode "default"
 }
 
-bindsym $mod+Shift+s exec sh -c 'geometry=$(slurp) && [ -n "$geometry" ] && grim -g "$geometry" - | wl-copy && notify-send -t 1000 "Screenshot" "Area copied to clipboard"'
+bindsym $mod+Shift+s          exec sh -c 'geometry=$(slurp) && [ -n "$geometry" ] && grim -g "$geometry" - | wl-copy && notify-send -t 1000 "Screenshot" "Area copied to clipboard"'
 bindsym $mod+b                exec waterfox 
 bindsym $mod+Shift+Return     exec thunar
-bindsym $mod+BackSpace                exec pkill -SIGUSR1 waybar
+bindsym $mod+BackSpace        exec pkill -SIGUSR1 waybar
 bindsym $mod+Escape           exec $scripts/power.sh
-bindsym $mod+Shift+b          exec $scripts/browser.sh
 bindsym --locked $mod+Right   exec $scripts/volume.sh up
 bindsym --locked XF86AudioRaiseVolume exec $scripts/volume.sh up
-bindsym --locked $mod+Left    exec $scripts/volume.sh down
+bindsym --locked $mod+Left            exec $scripts/volume.sh down
 bindsym --locked XF86AudioLowerVolume exec $scripts/volume.sh down
-bindsym --locked XF86AudioMute exec $scripts/volume.sh mute
-bindsym --locked XF86AudioMicMute exec $scripts/mic.sh toggle
-bindsym --locked $mod+Up exec $scripts/mic.sh up
+bindsym --locked XF86AudioMute        exec $scripts/volume.sh mute
+bindsym --locked XF86AudioMicMute     exec $scripts/mic.sh toggle
+bindsym --locked $mod+Up   exec $scripts/mic.sh up
 bindsym --locked $mod+Down exec $scripts/mic.sh down
 bindsym Print                 exec $scripts/screenshot.sh
 bindsym $mod+m                exec thunderbird
-bindsym $mod+y                exec $scripts/ytdmenu.sh
-bindsym $mod+n                exec $term sh -c 'sleep 0.1; exec nvim'
-bindsym Shift+Return          exec $term yazi
+# bindsym $mod+n                exec $term sh -c 'sleep 0.1; exec nvim'
+bindsym $mod+n                exec $term -e nvim
+bindsym Shift+Return          exec $term -e yazi
 bindsym ctrl+space            exec mpc toggle 
 bindsym ctrl+XF86AudioPrev    exec mpc prev
 bindsym ctrl+XF86AudioNext    exec mpc next
 bindsym ctrl+BackSpace        exec mpc stop
-bindsym $mod+o                exec $scripts/hub-scripts.sh
-bindsym $mod+e                exec $scripts/ocr_us.sh
 bindsym $mod+period           exec rofimoji 2> /dev/null
 bindsym $mod+v                exec $scripts/clip.sh 
-bindsym $mod+w                exec $scripts/websearch.sh
 bindsym $mod+grave            exec $scripts/dropterm.sh
+bindsym $mod+Shift+n          exec swaync-client -t -sw
 bindsym --locked XF86MonBrightnessUp   exec $scripts/brightness.sh up
 bindsym --locked XF86MonBrightnessDown exec $scripts/brightness.sh down
 bindsym $mod+Ctrl+h move left
 bindsym $mod+Ctrl+l move right
 bindsym $mod+Ctrl+j move down
 bindsym $mod+Ctrl+k move up
+bindsym $mod+o                exec $scripts/hub-scripts.sh
+# bindsym $mod+w                exec $scripts/websearch.sh
+# bindsym $mod+e                exec $scripts/ocr_us.sh
+# bindsym $mod+y                exec $scripts/ytdmenu.sh
+# bindsym $mod+Shift+b          exec $scripts/browser.sh
 
 # Autostart
 exec_always dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP=sway XDG_SESSION_TYPE=wayland
 exec $scripts/sway-systemd.sh
 exec autotiling
+exec_always ~/scripts/lastwin.sh daemon
 exec --no-startup-id wl-paste --type text --watch cliphist store
 exec --no-startup-id wl-paste --type image --watch cliphist store
 exec swaync
-bindsym $mod+Shift+n exec swaync-client -t -sw
 exec --no-startup-id nm-applet
 exec --no-startup-id blueman-applet
 exec swaybg -i ~/.cache/wallpaper.jpg -m fill
 exec --no-startup-id dropbox-cli start -i
+exec --no-startup-id easyeffects --service-mode -w
 exec /usr/lib/mate-polkit/polkit-mate-authentication-agent-1
 
-# Idle timeouts (seconds)
-set $lock_timeout   300
-set $screen_timeout 30
-set $total_timeout  600
+# Idle timeouts
+set $lock_timeout 300
+set $total_timeout 600
 
 exec swayidle -w \
     timeout $lock_timeout 'swaylock -f' \
     timeout $total_timeout 'swaymsg "output * power off"' \
-              resume 'swaymsg "output * power on"' \
-    timeout $screen_timeout 'pgrep -xu "$USER" swaylock >/dev/null && swaymsg "output * power off"' \
-         resume 'pgrep -xu "$USER" swaylock >/dev/null && swaymsg "output * power on"' \
+        resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f' \
     lock 'swaylock -f' \
     unlock 'pkill -xu "$USER" -SIGUSR1 swaylock'
 
-# Don't let swayidle lock/sleep while audio is actively playing
-exec sway-audio-idle-inhibit
+# Prevent idle during audio playback
+exec_always sh -c 'pkill -x wayland-pipewir; exec wayland-pipewire-idle-inhibit'
+
+# Prevent idle during fullscreen applications
+for_window [app_id=".*"] inhibit_idle fullscreen
+for_window [class=".*"] inhibit_idle fullscreen
+# For testing, run the following command in the terminal:
+# wayland-pipewire-idle-inhibit -v INFO
+
 
 # Theme colors (switch with ~/scripts/theme.sh)
 set $bg         #272e33
@@ -170,20 +179,20 @@ set $aqua       #83c092
 # border style
 gaps inner 3
 gaps outer 3
-default_border pixel 1
-default_floating_border normal
+smart_gaps on
 smart_borders on
+default_border pixel 1
+default_floating_border pixel 1
 focus_on_window_activation smart
-default_orientation horizontal
 
 bar {
     swaybar_command waybar
 }
 
-client.focused          $blue   $bg_soft $fg     $yellow $blue
-client.unfocused        $bg_alt $bg      $fg_dim $bg_alt $bg_alt
-client.focused_inactive $bg_alt $bg      $fg_dim $bg_alt $bg_alt
-client.urgent           $red    $red     $fg     $red $red
+client.focused          $green  $bg_soft $fg     $blue   $green
+client.unfocused        $bg_alt $bg_soft $fg_dim $bg_alt $bg_alt
+client.focused_inactive $bg_alt $bg_soft $fg_dim $bg_alt $bg_alt
+client.urgent           $red    $bg_soft $fg     $red    $red
 client.background       $bg
 
 
@@ -242,7 +251,9 @@ for_window [class="network-manager-gnome"] floating enable
 for_window [app_id="nm-connection-editor"] floating enable
 for_window [app_id="md.obsidian.Obsidian"] opacity 0.9
 
-# Add an inhibit-idle rule so your screen doesn't lock during video playback:
-for_window [app_id="mpv"] inhibit_idle visible
-for_window [app_id="waterfox"] inhibit_idle fullscreen
+# Cursor
+seat * xcursor_theme retrosmart-xcursor-white-color 24
+
+# Restore previous session on startup
+exec sh -c 'test -s "$HOME/.config/tileroot/session.json" && tileroot restore "$HOME/.config/tileroot/session.json"'
 

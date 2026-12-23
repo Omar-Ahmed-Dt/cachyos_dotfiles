@@ -1,3 +1,4 @@
+bifold.yazi
 cd-git-root.yazi
 git.yazi
 augment-command.yazi
@@ -14,6 +15,8 @@ parent-arrow.yazi
 jump-to-char.yazi
 zoom.yazi
 restore.yazi
+omp.yazi
+split-tabs.yazi
 vcs-files.yazi
 copy-file-contents.yazi
 full-border.yazi

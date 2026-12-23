@@ -1,0 +1,56 @@
+#!/bin/sh
+# alacritty-theme - switch Alacritty color theme
+#
+# Usage:
+#   alacritty-theme             pick a theme with fzf; open windows preview each
+#                               theme live as you move, Esc restores the old one
+#   alacritty-theme <name>      e.g. gruvbox (a file in ~/.config/alacritty/themes)
+#   alacritty-theme --current   print the active theme name
+#
+# Rewrites the import = [...] line in alacritty.toml. Alacritty's
+# live_config_reload applies it to every open window instantly.
+
+set -eu
+
+CONF=${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/alacritty.toml
+THEMES_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/themes
+
+die() { echo "alacritty-theme: $*" >&2; exit 1; }
+
+current() {
+  sed -n 's#^import = \[".*/\([^/"]*\)\.toml"\]$#\1#p' "$CONF" | head -n1
+}
+
+list_themes() {
+  for f in "$THEMES_DIR"/*.toml; do
+    [ -f "$f" ] && basename "$f" .toml
+  done
+}
+
+set_theme() {
+  name=${1%.toml}; name=${name##*/}
+  [ -f "$THEMES_DIR/$name.toml" ] || die "theme not found: $THEMES_DIR/$name.toml"
+  grep -q '^import = \[' "$CONF" || die "no 'import = [...]' line in $CONF"
+  sed -i "s#^import = \[.*#import = [\"~/.config/alacritty/themes/$name.toml\"]#" "$CONF"
+}
+
+case "${1:-}" in
+  -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+  --current) current; exit 0 ;;
+  --set) set_theme "$2"; exit 0 ;;   # used by the fzf live preview
+  "")
+    orig=$(current)
+    pos=$(list_themes | grep -nx "$orig" | cut -d: -f1)
+    if pick=$(list_themes | fzf --prompt 'alacritty theme > ' \
+        --header "current: $orig  (Enter apply, Esc cancel)" \
+        --bind "load:pos(${pos:-1})" \
+        --bind "focus:execute-silent('$0' --set {})"); then
+      set_theme "$pick"
+    else
+      [ -n "$orig" ] && set_theme "$orig"
+      exit 0
+    fi ;;
+  *) set_theme "$1"; pick=$1 ;;
+esac
+
+echo "alacritty-theme: $(current)"

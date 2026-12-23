@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DIR="$HOME/screenshots"
+DIR="$HOME/Pictures/screenshots"
 mkdir -p "$DIR"
 
 MENU=$(

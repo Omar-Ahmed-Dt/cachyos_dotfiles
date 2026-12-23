@@ -2,13 +2,26 @@
 
 OPTIONS="lock\nsuspend\nexit\nreboot\nshutdown"
 
+SESSION_DIR="$HOME/.config/tileroot"
+SESSION_FILE="$SESSION_DIR/session.json"
+
+save_session() {
+    mkdir -p "$SESSION_DIR" || return 1
+
+    if tileroot dump -o "$SESSION_FILE.tmp" &&
+        mv "$SESSION_FILE.tmp" "$SESSION_FILE"; then
+        return 0
+    else
+        notify-send "Tileroot" "Failed to save session"
+        return 1
+    fi
+}
+
 menu() {
-    # echo -e "$OPTIONS" | rofi -dmenu -i -p "Choose action:"
     echo -e "$OPTIONS" | fuzzel -d -i -p "Choose action: "
 }
 
 confirm() {
-    # printf "Yes" | rofi -dmenu -i -p "Really $1?"
     printf "Yes" | fuzzel -d -i -p "Really $1? "
 }
 
@@ -19,7 +32,8 @@ case "$OPT" in
         [ "$(confirm lock)" = "Yes" ] && swaylock -f
         ;;
     exit)
-        [ "$(confirm exit)" = "Yes" ] && swaymsg exit
+        [ "$(confirm exit)" = "Yes" ] &&
+            save_session && swaymsg exit
         ;;
     suspend)
         if [ "$(confirm suspend)" = "Yes" ]; then
@@ -27,12 +41,15 @@ case "$OPT" in
         fi
         ;;
     reboot)
-        [ "$(confirm reboot)" = "Yes" ] && systemctl reboot
+        [ "$(confirm reboot)" = "Yes" ] &&
+            save_session && systemctl reboot
         ;;
     shutdown)
-        [ "$(confirm shutdown)" = "Yes" ] && systemctl poweroff
+        [ "$(confirm shutdown)" = "Yes" ] &&
+            save_session && systemctl poweroff
         ;;
     *)
         exit 0
         ;;
 esac
+

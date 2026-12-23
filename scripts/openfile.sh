@@ -106,7 +106,7 @@ if (( ${#office[@]} )); then
 fi
 
 for path in "${rnotes[@]}"; do
-    detach flatpak run com.github.flxzt.rnote "$path"
+    detach rnote "$path"
 done
 
 # Ask Yazi to extract archives.

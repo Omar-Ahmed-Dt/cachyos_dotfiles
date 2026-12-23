@@ -1,0 +1,7 @@
+[Unit]
+Description=Wacom Tablet Setup (Sway)
+
+[Service]
+Type=oneshot
+User=omar
+ExecStart=/home/omar/scripts/wacom_sway.sh

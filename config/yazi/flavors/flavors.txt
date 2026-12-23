@@ -7,6 +7,8 @@ monokai.yazi
 catppuccin-macchiato.yazi
 catppuccin-latte.yazi
 everforest-medium.yazi
+everforest-medium-icons.yazi
+gruvbox-dark-everforest-icons.yazi
 nord.yazi
 lain.yazi
 synthwave84.yazi

@@ -1,10 +1,16 @@
 #!/bin/bash
-copy_to_dir() {
-    local dest="${@: -1}"
-    local sources=("${@:1:$#-1}")
+# Mirror <src_dir>/<pattern>... into <dest_dir>; anything else in dest_dir is deleted.
+# Use "dir/***" to include a whole sub directory.
+sync_files() {
+    local src="$1" dest="$2"
+    shift 2
+    local filters=()
+    for pattern in "$@"; do
+        filters+=(--include="$pattern")
+    done
 
     mkdir -p "$dest"
-    cp -r "${sources[@]}" "$dest/"
+    rsync -a --delete --delete-excluded "${filters[@]}" --exclude='*' "$src/" "$dest/"
 }
 
 gitdir="$HOME/Documents/GitHub/cachyos_dotfiles"
@@ -18,33 +24,33 @@ pacman -Qeq > "$gitdir/pkgs.txt"
 cd "$HOME/.config" || exit
 
 # ~/.config/<Apps>
-cp -r fuzzel rofi zathura htop pcmanfm yay mimeapps.list swaync \
+rsync -a --delete fuzzel rofi zathura htop pcmanfm yay mimeapps.list swaync \
 xdg-desktop-portal xdg-desktop-portal-termfilechooser imv sway swayimg \
-swaylock gtk-3.0 gtk-4.0 waybar "$config/"
+swaylock gtk-3.0 gtk-4.0 waybar systemd "$config/"
 
 # Bash Scripts
-copy_to_dir "$HOME/scripts/" "$gitdir/"
+rsync -ah --delete "$HOME/scripts/" "$gitdir/scripts/"
 
 # Media
-copy_to_dir "$HOME/.config/ncmpcpp/bindings" "$HOME/.config/ncmpcpp/config" "$config/ncmpcpp/"
+sync_files "$HOME/.config/ncmpcpp" "$config/ncmpcpp" bindings config
 
-copy_to_dir "$HOME/.config/mpd/mpd.conf" "$config/mpd/"
+sync_files "$HOME/.config/mpd" "$config/mpd" mpd.conf
 
-copy_to_dir "$HOME/.config/mpv/input.conf" "$HOME/.config/mpv/mpv.conf" "$config/mpv/"
+sync_files "$HOME/.config/mpv" "$config/mpv" input.conf mpv.conf
 
 # Terminal
-copy_to_dir "$HOME/.config/foot/" "$config/"
+rsync -a --delete "$HOME/.config/foot/" "$config/foot/"
+sync_files "$HOME/.config/alacritty" "$config/alacritty" alacritty.toml themes/ themes/everforest_custom.toml
 
-# Zsh
-copy_to_dir "$HOME/.oh-my-zsh/custom/themes/fishy.zsh-theme" "$gitdir/zsh/"
-cp "$HOME/.zshrc" "$gitdir/zsh/zshrc"
+# Zsh (theme first: its sync deletes zshrc, which is copied right after)
+sync_files "$HOME/.oh-my-zsh/custom/themes" "$gitdir/zsh" fishy.zsh-theme
+rsync -a "$HOME/.zshrc" "$gitdir/zsh/zshrc"
 
 # Nvim
-copy_to_dir "$HOME/.config/nvim/lua" "$config/nvim/"
+rsync -a --delete "$HOME/.config/nvim/" "$config/nvim/"
 
-# Yazi configs
-copy_to_dir "$HOME/.config/yazi/"*.toml "$config/yazi/"
-cp "$HOME/.config/yazi/init.lua" "$config/yazi/"
+# Yazi configs (flavor/plugin lists are written after the sync, which deletes them)
+sync_files "$HOME/.config/yazi" "$config/yazi" '*.toml' init.lua
 
 mkdir -p "$config/yazi/flavors/"
 find "$HOME/.config/yazi/flavors" -maxdepth 1 -type d -name "*.yazi" -printf "%f\n" > "$config/yazi/flavors/flavors.txt"
@@ -52,20 +58,27 @@ find "$HOME/.config/yazi/flavors" -maxdepth 1 -type d -name "*.yazi" -printf "%f
 mkdir -p "$config/yazi/plugins/"
 find "$HOME/.config/yazi/plugins" -maxdepth 1 -type d -name "*.yazi" -printf "%f\n" > "$config/yazi/plugins/plugins.txt"
 
-# obsidian
-copy_to_dir $HOME/Dropbox/obsidian/.obsidian/snippets/* $gitdir/obsidian/
+# ~/.local/bin (own scripts only; pip/uv tools are reinstalled)
+sync_files "$HOME/.local/bin" "$gitdir/local-bin" alacritty-theme foot-theme mysql-workbench-light \
+    wacom-setup.sh wacom-pad-daemon.py
 
-# system files
+# obsidian
+rsync -a --delete --filter='P path.md' "$HOME/Dropbox/obsidian/.obsidian/snippets/" "$gitdir/obsidian/"
+
+# system files (from different dirs, so --delete has nothing to clean here)
 mkdir -p "$gitdir/system"
-doas cp /etc/sudoers.d/10-installer \
+doas rsync -a /etc/sudoers.d/10-installer \
         /etc/doas.conf \
         /etc/default/grub \
         /etc/hosts \
         /etc/resolv.conf \
         /etc/samba/smb.conf \
+        /etc/systemd/system/wacom.service \
+        /etc/udev/rules.d/77-wacom.rules \
         "$gitdir/system/"
 
 doas chown -R "$USER:$USER" "$gitdir/system"
 
-echo "... Backup done ..."
+systemctl list-unit-files --no-legend --state=enabled,masked > "$gitdir/system/systemd-units.txt"
 
+echo "... Backup done ..."

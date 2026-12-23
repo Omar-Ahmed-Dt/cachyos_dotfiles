@@ -55,6 +55,8 @@ map("n", "<leader>e", "<cmd>Yazi<cr>", { desc = "open yazi at current file" })
 --   vim.cmd("enew")
 -- end, { desc = "new buffer in current file dir" })
 
+-- <leader>n: create a new file. Prompts for a name, pre-filled with the
+-- current file's directory, then opens it (saved to disk on :w)
 map("n", "<leader>n", function()
   local dir = vim.fn.expand("%:p:h")
   vim.ui.input({ prompt = "New file name: ", default = dir .. "/" }, function(input)
@@ -62,7 +64,7 @@ map("n", "<leader>n", function()
       vim.cmd("edit " .. input)
     end
   end)
-end)
+end, { desc = "new file in current file dir" })
 
 map("n", "<tab>", function()
   require("nvchad.tabufline").next()
@@ -84,27 +86,23 @@ map("v", "<leader>/", "gc", { desc = "toggle comment", remap = true })
 map("n", "<leader>d", "<cmd>Nvdash<CR>", { desc = "open dash" })
 
 -- telescope
-map("n", "<leader>fw", "<cmd>Telescope live_grep<CR>", { desc = "telescope live grep" })
 map("n", "<leader>fb", "<cmd>Telescope buffers<CR>", { desc = "telescope find buffers" })
-map("n", "<leader>fh", "<cmd>Telescope help_tags<CR>", { desc = "telescope help page" })
-map("n", "<leader>ma", "<cmd>Telescope marks<CR>", { desc = "telescope find marks" })
 map("n", "<leader>fo", "<cmd>Telescope oldfiles<CR>", { desc = "telescope find oldfiles" })
 map("n", "<leader>fz", "<cmd>Telescope current_buffer_fuzzy_find<CR>", { desc = "telescope find in current buffer" })
-map("n", "<leader>cm", "<cmd>Telescope git_commits<CR>", { desc = "telescope git commits" })
-map("n", "<leader>gt", "<cmd>Telescope git_status<CR>", { desc = "telescope git status" })
-map("n", "<leader>pt", "<cmd>Telescope terms<CR>", { desc = "telescope pick hidden term" })
 
 map("n", "<leader>t", function()
   require("nvchad.themes").open()
 end, { desc = "telescope nvchad themes" })
 
-map("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "telescope find files" })
-map(
-  "n",
-  "<leader>fa",
-  "<cmd>Telescope find_files follow=true no_ignore=true hidden=true<CR>",
-  { desc = "telescope find all files" }
-)
+-- <leader>ff: Telescope find files, searching from the current file's
+-- directory (falls back to the working directory if the buffer has no file)
+map("n", "<leader>ff", function()
+  local dir = vim.fn.expand("%:p:h")
+  if dir == "" or vim.fn.isdirectory(dir) == 0 then
+    dir = vim.fn.getcwd()
+  end
+  require("telescope.builtin").find_files { cwd = dir }
+end, { desc = "telescope find files in current file dir" })
 
 -- terminal
 -- escape terminal mode with the native <C-\><C-n> (no custom mapping needed)

@@ -7,8 +7,8 @@ keymap = [
     { on = ["l"],       run = "plugin smart-enter", desc = "Enter dir / open file" },
     { on = ["<Enter>"], run = "plugin smart-enter", desc = "Enter dir / open file" },
     { on = ["<Right>"], run = "plugin smart-enter", desc = "Enter dir / open file" },
-    { on = ["K"],       run = "plugin parent-arrow -1",                   desc = "Move cursor up in parent Directory" },
-    { on = ["J"],       run = "plugin parent-arrow 1",                    desc = "Move cursor down in parent Directory" },
+    # { on = ["K"],       run = "plugin parent-arrow -1",                   desc = "Move cursor up in parent Directory" },
+    # { on = ["J"],       run = "plugin parent-arrow 1",                    desc = "Move cursor down in parent Directory" },
 
     # Arrow keys
     { on = ["<Up>"],    run = "arrow -1",                    desc = "Move cursor up" },
@@ -31,18 +31,19 @@ keymap = [
     { on = ["b", "c"], run = "cd ~/.config",                      desc = "Go to Config" },
     { on = ["b", "d"], run = "cd ~/Downloads",                    desc = "Go to Downloads" },
     { on = ["b", "D"], run = "cd ~/Documents/",                   desc = "Go to Documents" },
-    { on = ["b", "g"], run = "cd ~/Documents/GitHub",             desc = "Go to GitHub" },
+    { on = ["b", "g"], run = "cd ~/Documents/GitHub/cachyos_dotfiles/",             desc = "Go to My Repo" },
+    { on = ["b", "l"], run = "cd ~/Learning/",                              desc = "Go to Learning" },
     { on = ["b", "s"], run = "cd ~/scripts",                      desc = "Go to Scripts" },
-    { on = ["b", "f"], run = "cd ~/ffmpeg",                       desc = "Go to FFmpeg" },
-    { on = ["b", "w"], run = "cd ~/wallpapers",                   desc = "Go to Wallpapers" },
+    { on = ["b", "w"], run = "cd ~/Pictures/wallpapers",                   desc = "Go to Wallpapers" },
     { on = ["b", "p"], run = "cd ~/Pictures",                     desc = "Go to Pictures" },
     { on = ["b", "M"], run = "cd ~/Music",                        desc = "Go to Music" },
     { on = ["b", "v"], run = "cd ~/Videos",                       desc = "Go to Videos" },
-    { on = ["b", "Y"], run = "cd ~/Documents/youtube/",           desc = "Go to My YouTube Videos" },
-    { on = ["b", "y"], run = "cd ~/youtube-dl",                   desc = "Go to YouTube DL" },
-    { on = ["b", "S"], run = "cd ~/screenshots",                  desc = "Go to Screenshots" },
-    { on = ["b", "r"], run = "cd ~/rnote",                        desc = "Go to rnote" },
-    { on = ["b", "C"], run = "cd ~/cv",                           desc = "Go to cv" },
+    { on = ["b", "Y"], run = "cd ~/Documents/youtubeChannel/",           desc = "Go to My YouTube Videos" },
+    { on = ["b", "o"], run = "cd ~/Dropbox/obsidian/",           desc = "Go to obsidian" },
+    { on = ["b", "y"], run = "cd ~/Videos/youtube-dl",                   desc = "Go to YouTube DL" },
+    { on = ["b", "S"], run = "cd ~/Pictures/screenshots",                  desc = "Go to Screenshots" },
+    { on = ["b", "r"], run = "cd ~/Learning/rnote",                        desc = "Go to rnote" },
+    { on = ["b", "C"], run = "cd ~/Documents/cv",                           desc = "Go to cv" },
     { on = ["b", "m"], run = "cd /mnt/",                          desc = "Go to /mnt/" },
     { on = ["b", "t"], run = "cd ~/.local/share/Trash/files",     desc = "Go to Trash" },
 
@@ -87,7 +88,7 @@ keymap = [
     { on = ["t", "S"], run = "sort size --reverse=yes",         desc = "Sort by size descending" },
 
     # ── Tabs ─────────────────────────────────────────────────────────────────────
-    { on = ["T"], run = "tab_create --current",    desc = "New tab with CWD" },
+    # { on = ["T"], run = "tab_create --current",    desc = "New tab with CWD" },
     { on = ["H"], run = "tab_switch -1 --relative", desc = "Prev tab" },
     { on = ["L"], run = "tab_switch 1 --relative",  desc = "Next tab" },
 
@@ -101,6 +102,13 @@ keymap = [
     { on = "2", run = "plugin smart-switch 1", desc = "Switch or create second tab" },
     { on = "3", run = "plugin smart-switch 2", desc = "Switch or create third tab" },
     { on = "4", run = "plugin smart-switch 3", desc = "Switch or create fourth tab" },
+    # ya pkg add Geronfir/bifold  (dual-pane)
+    { on = "\\",         run = "plugin bifold bf_toggle",                         desc = "Bifold: toggle dual-pane" },
+    { on = "<Tab>",      run = "plugin bifold bf_switch_tab",                     desc = "Bifold: switch pane" },
+    { on = "|",          run = "plugin bifold bf_flip",                           desc = "Bifold: flip side-by-side/top-bottom" },
+    { on = "<C-p>",      run = "plugin bifold bf_preview",                        desc = "Bifold: toggle preview pane" },
+    { on = "<C-Left>",   run = "plugin bifold -- bf_resize -5",                     desc = "Bifold: shrink active pane" },
+    { on = "<C-Right>",  run = "plugin bifold -- bf_resize 5",                      desc = "Bifold: grow active pane" },
 
     # ── Plugins ──────────────────────────────────────────────────────────────────
     { on = "E",        run = "plugin fzf",                   desc = "Jump to a file via fzf" },
@@ -136,10 +144,11 @@ keymap = [
     ''',
     desc = "Pick up",
     },
-    { on = ["o", "c"],    run = "plugin open-with-cmd", desc = "Open with custom command" },
+    # { on = ["o", "c"],    run = "plugin open-with-cmd", desc = "Open with custom command" },
+    { on = "i",           run = "shell --block -- ~/scripts/open-with-bin.sh %s", desc = "Open with program from PATH (fzf)" },
     # hovered file
-    { on = ["o", "v"], run = "shell -- ~/scripts/tomp3.sh %h",                 desc ="Convert file to mp3" },
-    { on = ["o", "V"], run = "shell -- ~/scripts/tomp4.sh %h",                 desc ="Convert file to mp4" },
+    { on = ["o", "V"], run = "shell -- ~/scripts/tomp3.sh %h",                 desc ="Convert file to mp3" },
+    { on = ["o", "v"], run = "shell -- ~/scripts/tomp4.sh %h",                 desc ="Convert file to mp4" },
     # { on = ["o", "v"], run = "shell --block -- ~/scripts/tomp4.sh %h",                 desc = "Convert hovered to mp4" },
     # selected files
     # { on = ["o", "V"], run = "shell -- ~/scripts/tomp4.sh %s",                 desc = "Convert selected files to mp4" },

@@ -2,9 +2,18 @@
 # -------------------------------------------------------
 # Colorscript
 # -------------------------------------------------------
-if [[ -x "$HOME/github/shell-color-scripts/colorscript.sh" ]]; then
-  "$HOME/github/shell-color-scripts/colorscript.sh" -r
+# Run only in interactive shells, and skip silently if not installed
+if [[ $- == *i* ]] && (( $+commands[colorscript] )); then
+  colorscript -r
 fi
+
+# if [[ -x "$HOME/github/shell-color-scripts/colorscript.sh" ]]; then
+#   "$HOME/github/shell-color-scripts/colorscript.sh" -r
+# fi
+
+#
+# faster Rust version of pokemon-colorscripts:
+# krabby random --no-title
 #
 # pokemon-colorscripts --no-title -r --no-title
 
@@ -12,7 +21,7 @@ fi
 # PATH and VAR
 # -------------------------------------------------------
 export PATH="$HOME/.cargo/bin:$PATH"
-export PATH="$HOME/go/bin:$PATH"
+export PATH="$HOME/.local/share/go/bin:$PATH"
 export XDG_CONFIG_HOME="$HOME/.config"
 export MANPAGER="nvim +Man!"
 
@@ -33,7 +42,6 @@ plugins=(
   vi-mode
   zsh-autosuggestions
   zsh-syntax-highlighting
-  foot
 )
 
 source $ZSH/oh-my-zsh.sh
@@ -59,6 +67,9 @@ setopt SHARE_HISTORY            # share between sessions
 # -------------------------------------------------------
 bindkey -v
 export KEYTIMEOUT=1
+
+# Alacritty: Ctrl+D on an empty prompt does not close the terminal (use `exit`)
+[[ $TERM == alacritty ]] && setopt IGNORE_EOF
 
 function zle-keymap-select {
   if [[ ${KEYMAP} == vicmd ]] ||
@@ -86,7 +97,7 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#777777'
 # ENVIRONMENT
 # -------------------------------------------------------
 
-export TERM="foot"
+# export TERM="foot"  # removed: each terminal sets its own TERM (foot.ini has term=foot); forcing it broke Yazi images in Alacritty
 export EDITOR="nvim"
 export VISUAL="nvim"
 export BROWSER="waterfox"
@@ -130,13 +141,12 @@ alias x='doas chmod 744'
 alias sudo='doas'
 alias pmi='doas pacman -S'
 alias pmu='doas pacman -Syu'
-# alias pmuu='paru -Syu'
-alias pmuu='yay -Syu'
+alias pmuu='paru -Sua'
+alias pmua='paru -Syyu'
 alias pmo='doas pacman -Sy'
 alias pmr='doas pacman -Rs'
 alias pmR='doas pacman -Rd --nodeps' #remove pkg without dependencies
-# alias pmii='paru -S'
-alias pmii='yay -S'
+alias pmii='paru -S'
 alias pmq='pacman -Q'
 alias pmqf="expac --timefmt='%Y-%m-%d %H:%M:%S' '%l %n %v' | sort -r | fzf"
 alias pmqt="expac --timefmt='%Y-%m-%d %H:%M:%S' '%l %n %v' | sort -r"
@@ -147,12 +157,18 @@ alias config='/home/omar/scripts/configs.sh'
 alias gc='cd ~/.config'
 alias ram='ps axh -o cmd:15,%mem --sort=-%mem | head'
 alias cpu='ps axh -o cmd:15,%cpu --sort=-%cpu | head'
+# Reload desktop configs
+alias rw='pkill -SIGUSR2 -x waybar'                                         # waybar
+alias rsw='swaymsg reload'                                                  # sway
+alias rn='swaync-client -rs'                                                # notifications (swaync)
+alias rall='swaymsg reload >/dev/null; pkill -SIGUSR2 -x waybar; swaync-client -rs >/dev/null; echo reloaded sway, waybar, swaync'
+alias cur='~/scripts/cursor.sh'                                            # cursor theme/size
 alias bup='sh /home/omar/scripts/gitupload.sh'
 alias df='dysk -c fs+type+size+used+free+use+mp'
 alias dfdr='dust'
 alias dfd='dust -r'
-alias printer='system-config-printer'
-alias printerinstall='hp-setup -u'
+# alias printer='system-config-printer'
+# alias printerinstall='hp-setup -u'
 alias epdf='okular'
 alias gt='cd ~/.local/share/Trash/files'
 alias gs='cd ~/scripts'
@@ -160,7 +176,8 @@ alias m='~/scripts/matrix.sh'
 alias gx='cd /usr/share/xsessions'
 alias ft='xdg-mime query filetype'
 alias fd='xdg-mime query default'
-alias rip='~/scripts/rip.sh' #to get public ip 
+# alias rip='~/scripts/rip.sh' #to get public ip 
+alias rip='curl https://ipinfo.io'
 alias ll='lsd -lh'
 alias la="lsd -lah"
 alias l="lsd"
@@ -176,7 +193,6 @@ alias code='vscodium'
 alias gsh="~/scripts/gsh.sh"
 alias rf='source ~/.config/fish/config.fish'
 alias rkeys="~/scripts/keys.sh"
-alias cat="lolcat"
 alias prop="wlprop | jq -r '.app_id'"
 alias dl="~/scripts/dlfile.sh"
 alias dlmv="~/scripts/mvdragon.sh"
@@ -187,12 +203,13 @@ alias ping="ping -c 20"
 alias dr='~/scripts/dr.sh'
 alias mm='~/scripts/mount_manager.sh'
 alias rr='~/scripts/rsync.sh'
-alias bat='bat --theme gruvbox-dark'
+# alias bat='bat -p'
+# alias cat="bat -p"
 alias te='trash-empty -vi'
 alias khal='khal calendar'
 alias k='kubectl'
 alias h='helm'
-alias mx='ncpamixer -t i'
+# alias mx='ncpamixer -t i'
 alias gv='cd .config/nvim'
 alias tf="terraform"
 alias gd='cd ~/Documents/GitHub/'
@@ -202,9 +219,10 @@ alias si='swayimg -g'
 alias cl='claude'
 alias cx='codex'
 alias yp='hyprpicker -a'
-alias sm='pactl set-source-volume alsa_input.usb-0c76_PD100U-00.mono-fallback 200%'
+# alias sm='pactl set-source-volume alsa_input.usb-0c76_PD100U-00.mono-fallback 200%'
 alias vi='nvim'
 alias ns='kubectl config view | grep namespace'
+alias rs='~/scripts/record-screen.sh'
 
 # -------------------------------------------------------
 # ZOXIDE
@@ -234,7 +252,7 @@ rm() {
 
 se() {
     cd ~/scripts || return
-    fzf --preview 'bat --style=numbers --color=always --line-range :500 {}' \
+    fzf --preview 'bat -n --style=numbers --color=always --line-range :500 {}' \
         | xargs -r /bin/bash
     cd - >/dev/null || return
 }
@@ -254,12 +272,17 @@ pmsi() {
 }
 
 pmsii() {
-    # paru -Slq \
-    #     | fzf -m --preview 'paru -Si {1}' \
-    #     | xargs -ro paru -S
-    yay -Slq \
-        | fzf -m --preview 'yay -Si {1}' \
-        | xargs -ro yay -S
+    local pkgs=($(paru -Slq | fzf -m --preview 'paru -Si {1}'))
+    (( ${#pkgs} )) || return
+    paru -S "${pkgs[@]}" || return
+
+    local p
+    for p in "${pkgs[@]}"; do
+        pacman -Qq "$p" &>/dev/null || continue
+        echo "\n\e[1;32m==> $p binaries:\e[0m"
+        pacman -Qlq "$p" | grep -E '^/usr/bin/.+[^/]$' | xargs -r -n1 basename | sed 's/^/  /'
+        pacman -Qlq "$p" | grep -E '\.desktop$' | xargs -r -d '\n' -n1 basename | sed 's/^/  (app) /'
+    done
 }
 
 pmsr() {
@@ -270,7 +293,7 @@ pmsr() {
 
 sc() {
     cd ~/scripts/ || return
-    fzf --preview 'bat --style=numbers --color=always --line-range :500 {}' \
+    fzf --preview 'bat -n --style=numbers --color=always --line-range :500 {}' \
         | xargs -r -I % "$EDITOR" %
     cd - >/dev/null || return
 }
@@ -325,7 +348,7 @@ topdf() {
 # Alt+s Fuzzy find and open file in nvim
 fzf-file-widget() {
   local file
-  file=$(find . -type f | fzf --preview 'bat --style=numbers --color=always {} 2>/dev/null || cat {}' --preview-window=right:70%)
+  file=$(find . -type f | fzf --preview 'bat -n --style=numbers --color=always {} 2>/dev/null || cat {}' --preview-window=right:70%)
   if [[ -n $file ]]; then
     nvim "$file"
   fi

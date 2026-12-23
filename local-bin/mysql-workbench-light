@@ -1,0 +1,5 @@
+#!/bin/bash
+export GTK_THEME=Adwaita
+export WB_FORCE_SYSTEM_COLORS=1
+
+exec mysql-workbench "$@"

@@ -40,25 +40,25 @@ _git_repo_depth() {
 }
 
 # ===============================
-# Gruvbox colors
+# Everforest colors (dark)
 # ===============================
-local gb_fg="#ebdbb2"
-local gb_gray="#928374"
-local gb_red="#fb4934"
-local gb_green="#b8bb26"
-local gb_yellow="#fabd2f"
-local gb_blue="#83a598"
-local gb_purple="#d3869b"
-local gb_aqua="#8ec07c"
-local gb_orange="#fe8019"
+local ef_fg="#d3c6aa"
+local ef_gray="#859289"
+local ef_red="#e67e80"
+local ef_green="#a7c080"
+local ef_yellow="#dbbc7f"
+local ef_blue="#7fbbb3"
+local ef_purple="#d699b6"
+local ef_aqua="#83c092"
+local ef_orange="#e69875"
 
-local user_color="$gb_green"
-[[ $UID -eq 0 ]] && user_color="$gb_red"
+local user_color="$ef_green"
+[[ $UID -eq 0 ]] && user_color="$ef_red"
 
 # ===============================
 # Git prompt config oh-my-zsh
 # ===============================
-ZSH_THEME_GIT_PROMPT_PREFIX=" %F{$gb_orange} %F{$gb_yellow}"
+ZSH_THEME_GIT_PROMPT_PREFIX=" %F{$ef_orange} %F{$ef_yellow}"
 ZSH_THEME_GIT_PROMPT_SUFFIX="%f "
 ZSH_THEME_GIT_PROMPT_DIRTY=""
 ZSH_THEME_GIT_PROMPT_CLEAN=""
@@ -68,19 +68,19 @@ ZSH_THEME_GIT_PROMPT_CLEAN=""
 # path + depth + branch + symbol
 # ===============================
 PROMPT='%F{$user_color}$(_fishy_collapsed_wd)%f \
-%F{$gb_aqua}$(_git_repo_depth)%f\
-%F{$gb_yellow}$(git_prompt_info)%f\
-%F{$gb_fg}%(!.#. )%f '
+%F{$ef_aqua}$(_git_repo_depth)%f\
+%F{$ef_yellow}$(git_prompt_info)%f\
+%F{$ef_fg}%(!.#. )%f '
 
 # ===============================
 # CONTINUATION PROMPT
 # ===============================
-PROMPT2='%F{$gb_red}\ %f'
+PROMPT2='%F{$ef_red}\ %f'
 
 # ===============================
 # RIGHT PROMPT
 # exit status only
 # ===============================
-local return_status="%F{$gb_red}%(?..%?)%f"
+local return_status="%F{$ef_red}%(?..%?)%f"
 RPROMPT='${return_status}'
 

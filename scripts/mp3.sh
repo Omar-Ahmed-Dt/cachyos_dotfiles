@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-DIR="$HOME/youtube-dl"
+DIR="$HOME/Videos/youtube-dl"
 mkdir -p "$DIR"
 
 URL="$(wl-paste)"
@@ -15,4 +15,4 @@ else
     OUTPUT="$DIR/$NAME.%(ext)s"
 fi
 
-foot yt-dlp --extract-audio --audio-format mp3 "$URL" -o "$OUTPUT" && notify-send -i ~/logo/download.png "Download completed"
+alacritty -e yt-dlp --extract-audio --audio-format mp3 "$URL" -o "$OUTPUT" && notify-send -i ~/logo/download.png "Download completed"

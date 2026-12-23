@@ -14,7 +14,7 @@
     --noti-bg-focus: alpha(#4f585e, 0.75);
 
     /* Borders */
-    --noti-border-color: alpha(#dbbc7f, 0.75);
+    --noti-border-color: #4f585e;
     --border: 1px solid var(--noti-border-color);
     --border-radius: 12px;
 
@@ -63,7 +63,7 @@ blankwindow,
 .notification {
     background: #2e383c;
     border: 1px solid var(--noti-border-color);
-    border-radius: 14px;
+    border-radius: 0;
     color: #d3c6aa;
 }
 
@@ -78,6 +78,7 @@ blankwindow,
 }
 
 .notification-default-action {
+    border-radius: 0;
     background: transparent;
     color: #d3c6aa;
 }
@@ -106,7 +107,7 @@ blankwindow,
 
 /* Notification image */
 .image {
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 /* Close button */
@@ -127,7 +128,7 @@ blankwindow,
     background: #374145;
     color: #d3c6aa;
     border: 1px solid #4f585e;
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .notification-action > button:hover {

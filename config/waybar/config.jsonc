@@ -12,9 +12,9 @@
         "sway/scratchpad",
         "custom/sep",
         "power-profiles-daemon",
-        "custom/sep",
+        // "custom/sep",
         "idle_inhibitor",
-        "custom/sep",
+        // "custom/sep",
         "sway/language"
     ],
     "modules-center": [
@@ -23,10 +23,13 @@
         "custom/sep",
         "custom/weather",
         // "custom/sep",
+        "custom/mpd-sep",
         "mpd"
     ],
     "modules-right": [
-        // "custom/pacman",
+        "custom/recording",
+        "custom/pacman",
+        "custom/sep",
         // "custom/uptime",
         // "custom/sep",
         "network",
@@ -49,12 +52,13 @@
     },
     "sway/workspaces": {
         "disable-scroll": false
+        // "format": "{index}"
     },
     "sway/mode": {
-        "format": "<span style=\"italic\">{}</span>  <b>•</b>"
+        "format": "<span style=\"italic\">{}</span>  <b>|</b>"
     },
     "sway/scratchpad": {
-        "format": "<b>•</b>  {count}",
+        "format": "<b>|</b>  {count}",
         "show-empty": false,
         "tooltip": true,
         "tooltip-format": "{app}: {title}"
@@ -71,10 +75,10 @@
         "spacing": 4
     },
     "clock": {
-        "format": "{:%a %I:%M %p}",
+        "format": "<span color='#83c092'> </span> {:%a %I:%M %p}",
         // "format": "{:%a %H:%M}",
-        "tooltip-format": "<span font_size='10pt'><span size='150%' weight='bold'>{0:%A}</span>\n<span size='300%' weight='bold'>{0:%d}</span>  <span size='180%'>{0:%B %Y}</span>\n\n{calendar}</span>",
-        "format-alt": "{:%Y-%m-%d}",
+        "tooltip-format": "<span font_size='10pt'><span size='150%' weight='bold'>{0:%A}</span>\n<span size='300%' weight='bold'>{0:%d}</span>\n\n{calendar}</span>",
+        "format-alt": "<span color='#83c092'> </span> {:%Y-%m-%d}",
         "calendar": {
             "format": {
                 "today": "<span background='#a7c080' color='#2e383c'><b>{}</b></span>"
@@ -82,7 +86,7 @@
         }
     },
     "memory": {
-        "format": "<span color='#d699b6'> </span> {used}G",
+        "format": "<span color='#d699b6'> </span> {used:0.1f}G",
         "tooltip": false
     },
     "backlight": {
@@ -150,7 +154,13 @@
     //     "tooltip": false
     // },
     "custom/sep": {
-        "format": "•",
+        "format": "|",
+        "tooltip": false
+    },
+    // "|" before mpd, shown only while a song is loaded
+    "custom/mpd-sep": {
+        "exec": "[ -n \"$(mpc current 2>/dev/null)\" ] && echo '|'",
+        "interval": 2,
         "tooltip": false
     },
     "custom/weather": {
@@ -162,8 +172,8 @@
         "on-click": "pkill -RTMIN+8 waybar"
     },
     "mpd": {
-        "format": "• <span color='#d699b6'></span> {filename}",
-        "format-paused": "• <span color='#d699b6'></span> {filename} (paused)",
+        "format": "<span color='#d699b6'></span> {filename}",
+        "format-paused": "<span color='#d699b6'></span> {filename} (paused)",
         "format-stopped": "",
         "format-disconnected": "",
         "tooltip": false,
@@ -175,13 +185,21 @@
         "format": "<span color='#e69875'> </span> {usage}%",
         "interval": 2,
         "tooltip": false
+    },
+    "custom/recording": {
+        "exec": "~/scripts/rec-status.sh",
+        "return-type": "json",
+        "interval": 1,
+        "format": "{} <b>|</b> ",
+        "hide-empty-text": true,
+        "on-click": "~/scripts/rec-status.sh stop"
+    },
+    "custom/pacman": {
+        "exec": "~/scripts/pacman.sh",
+        "interval": 3600,
+        "tooltip": false,
+        "signal": 9,
+        "on-click": "pkill -RTMIN+9 waybar"
     }
-    // "custom/pacman": {
-    //     "exec": "~/scripts/pacman.sh",
-    //     "interval": 3600,
-    //     "tooltip": false,
-    //     "signal": 9,
-    //     "on-click": "pkill -RTMIN+9 waybar"
-    // }
 }
 

@@ -3,7 +3,7 @@
 [flavor]
 
 # ya pkg add bennyyip/gruvbox-dark
-# dark = "gruvbox-dark"
+# dark = "gruvbox-dark-everforest-icons"   # gruvbox-dark + Everforest file icons
 # light = "gruvbox-dark"
 
 # Dracula
@@ -29,13 +29,13 @@
 # dark = "kanagawa-dragon"
 
 # ya pkg add matt-dong-123/gruvbox-material
-dark = "gruvbox-material"
+# dark = "gruvbox-material"
 
 # ya pkg add AdithyanA2005/nord
 # dark = "nord"
 
 # ya pkg add Chromium-3-Oxide/everforest-medium
-# dark = "everforest-medium"
+dark = "everforest-medium-icons"   # local copy with Everforest-coloured icons
 
 # ya pkg add Miuzarte/synthwave84
 # dark = "synthwave84"
@@ -48,6 +48,15 @@ dark = "gruvbox-material"
 
 # ya pkg add malick-tammal/monokai
 # dark = "monokai"
+
+# Everforest colours for the key-hint popup (e.g. after pressing b)
+[which]
+mask            = { bg = "#2d353b" }
+cand            = { fg = "#7fbbb3" }
+rest            = { fg = "#859289" }
+desc            = { fg = "#d699b6" }
+separator       = "  "
+separator_style = { fg = "#859289" }
 
 [git]
 unknown       = { fg = "gray", bold = true }
@@ -95,10 +104,12 @@ conds = [
 
 	# Fallback
 	{ if = "dir",  text = "󰝰", fg = "#dbbc7f" },
-	{ if = "exec", text = "" },
+	{ if = "exec", text = "󰆍", fg = "#a9b665" },
 	# { if = "!dir", text = "" },
     { if = "!dir", text = "" },
 ]
 
-# [mgr]
+[mgr]
+# Lighter pane dividers / frame (kanagawa-paper default is #363646, very dark)
+border_style = { fg = "#727169" }
 # cwd = { fg = "lightyellow", bold = true }
